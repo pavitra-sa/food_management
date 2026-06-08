@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="logo">👤 My Profile</div>
+
+    <div class="user-info">
+        <button onclick="goHome()">Home</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<h2>Welcome</h2>
+<h2>Name:<span id="username"></span></h2>
+
+<div id="profileBox" class="profile-box"></div>
+
+<h2>My Orders</h2>
+
+<div id="myOrders"></div>
+
+<script>
+
+function goHome(){
+    window.location.href = "index.html";
+}
+
+function logout(){
+    localStorage.clear();
+    window.location.href = "login.html";
+}
+
+document.getElementById("username").innerText =
+localStorage.getItem("username");
+document.getElementById("email");
+loadProfile();
+loadMyOrders();
+
+
+async function loadProfile(){
+
+    const user_id = localStorage.getItem("user_id");
+
+    const res = await fetch("/auth/user/" + user_id);
+    const data = await res.json();
+
+    document.getElementById("profileBox").innerHTML = `
+        <div class="card">
+            <h3>User Info</h3>
+            <p><b>Name:</b> ${data.username}</p>
+            <p><b>Email:</b> ${data.email}</p>
+        </div>
+    `;
+}
+
+
+async function loadMyOrders(){
+
+    const user_id = localStorage.getItem("user_id");
+
+    console.log("Logged User ID:", user_id);
+   const res = await fetch(
+    "http://localhost:5000/foods/orders/" + user_id
+);
+    const data = await res.json();
+
+    const div = document.getElementById("myOrders");
+    div.innerHTML = "";
+
+    data.forEach(o => {
+
+        div.innerHTML += `
+        <div class="card">
+
+            <h3>${o.food_name}</h3>
+            <p>Qty: ${o.quantity}</p>
+            <p>₹${o.total_price}</p>
+            <p>${o.location}</p>
+
+            <p><b>Status:</b> 
+                <span class="status ${getStatus(o.status)}">
+                    ${o.status}
+                </span>
+            </p>
+
+        </div>
+        `;
+    });
+}
+
+function getStatus(status){
+    if(status === "Preparing") return "preparing";
+    if(status === "Out for Delivery") return "out";
+    if(status === "Delivered") return "delivered";
+    return "";
+}
+
+</script>
+
+</body>
+</html>

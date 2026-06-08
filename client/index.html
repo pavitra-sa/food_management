@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Delivery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">🍔 FoodExpress</div>
+
+    <div class="user-info">
+        Welcome to FoodExpress
+        <button onclick="logout()">Logout</button>
+        <button onclick="useinfo()">account</button>
+    </div>
+</div>
+
+<h2>Foods</h2>
+<div id="foodList"></div>
+</div>
+<div id="orderForm" class="modal">
+
+    <div class="modal-content">
+
+        <h2 id="foodName"></h2>
+
+        <input type="number" id="quantity" placeholder="Quantity">
+        <input type="text" id="location" placeholder="Location">
+
+        <button onclick="submitOrder()">Place Order</button>
+        <button onclick="closeForm()">Cancel</button>
+
+    </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

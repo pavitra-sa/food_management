@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Food Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="admin-header">
+    Food Management
+</div>
+
+<div class="container">
+
+    <h2>Add Food</h2>
+
+    <input type="text" id="food_name" placeholder="Food Name">
+
+    <input type="text" id="category" placeholder="Category">
+
+    <input type="number" id="price" placeholder="Price">
+
+    <input type="text" id="restaurant_name" placeholder="Restaurant Name">
+
+    <input type="text" id="delivery_time" placeholder="Delivery Time">
+
+    <button onclick="addFood()">Add Food</button>
+
+</div>
+
+<h2>Available Foods</h2>
+
+<div id="foodList"></div>
+
+<script>
+
+loadFoods();
+
+async function addFood(){
+
+    const food_name =
+    document.getElementById("food_name").value;
+
+    const category =
+    document.getElementById("category").value;
+
+    const price =
+    document.getElementById("price").value;
+
+    const restaurant_name =
+    document.getElementById("restaurant_name").value;
+
+    const delivery_time =
+    document.getElementById("delivery_time").value;
+
+    if(
+        !food_name ||
+        !category ||
+        !price ||
+        !restaurant_name ||
+        !delivery_time
+    ){
+        alert("Fill all fields");
+        return;
+    }
+
+    const res = await fetch(
+        "http://localhost:5000/admin/foods",
+        {
+            method: "POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                food_name,
+                category,
+                price,
+                restaurant_name,
+                delivery_time
+            })
+        }
+    );
+
+    const data = await res.json();
+
+    alert(data.message);
+
+    loadFoods();
+}
+
+async function loadFoods(){
+
+    const res = await fetch(
+        "http://localhost:5000/admin/foods"
+    );
+
+    const foods = await res.json();
+
+    const div =
+    document.getElementById("foodList");
+
+    div.innerHTML = "";
+
+    foods.forEach(food => {
+
+        div.innerHTML += `
+        <div class="card">
+
+            <h3>${food.food_name}</h3>
+
+            <p>Category: ${food.category}</p>
+
+            <p>Price: ₹${food.price}</p>
+
+            <p>${food.restaurant_name}</p>
+
+            <p>${food.delivery_time}</p>
+
+            <button onclick="deleteFood(${food.id})">
+                Delete
+            </button>
+
+        </div>
+        `;
+    });
+}
+
+async function deleteFood(id){
+
+    if(!confirm("Delete Food?")) return;
+
+    const res = await fetch(
+        "http://localhost:5000/admin/foods/" + id,
+        {
+            method: "DELETE"
+        }
+    );
+
+    const data = await res.json();
+
+    alert(data.message);
+
+    loadFoods();
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="admin-header">
+    Food Delivery Admin Dashboard
+</div>
+
+<div id="orders" class="admin-container"></div>
+
+<script>
+
+async function loadOrders(){
+
+    const res = await fetch(
+    "http://localhost:5000/foods/admin/orders"
+);
+
+    const data = await res.json();
+
+    console.log(data);
+
+    const div =
+        document.getElementById("orders");
+
+    div.innerHTML = "";
+
+    data.forEach(o => {
+
+        let statusClass = "";
+
+        if(o.status === "Preparing"){
+            statusClass = "preparing";
+        }
+
+        if(o.status === "Out for Delivery"){
+            statusClass = "out";
+        }
+
+        if(o.status === "Delivered"){
+            statusClass = "delivered";
+        }
+
+        div.innerHTML += `
+
+        <div class="admin-card">
+
+            <h3>${o.food_name}</h3>
+
+            <p><b>User:</b> ${o.user_id}</p>
+
+            <p>Quantity: ${o.quantity}</p>
+
+            <p>Total: ₹${o.total_price}</p>
+
+            <p>Location: ${o.location}</p>
+
+            <p class="status ${statusClass}">
+                ${o.status}
+            </p>
+
+            <button onclick="updateStatus(${o.id}, 'Preparing')">
+                Preparing
+            </button>
+
+            <button onclick="updateStatus(${o.id}, 'Out for Delivery')">
+                Out for Delivery
+            </button>
+
+            <button onclick="updateStatus(${o.id}, 'Delivered')">
+                Delivered
+            </button>
+
+        </div>
+        `;
+    });
+}
+
+/* UPDATE STATUS */
+
+async function updateStatus(id, status){
+
+    await fetch(
+    `http://localhost:5000/foods/orders/${id}`,
+{
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type":"application/json"
+        },
+
+        body: JSON.stringify({ status })
+
+    });
+
+    loadOrders();
+}
+
+loadOrders();
+
+</script>
+
+</body>
+</html>
